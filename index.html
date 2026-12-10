@@ -150,7 +150,7 @@ footer{text-align:center;color:var(--mu);font-size:.95rem;padding:24px 16px calc
 <div id="fr"><p class="sub">Informe o CEP para ver o frete.</p></div>
 <div id="ckt" style="margin-top:14px"></div>
 <div id="msg"></div>
-<button class="btn" id="pgb" style="width:100%" onclick="pagar()">Pagar com Mercado Pago</button>
+<button class="btn" id="pgb" style="width:100%" onclick="pagar()">Finalizar e pagar</button>
 </div></div>
 <div class="mdl" id="pd"><div class="w">
 <button class="x" onclick="fcPed()" aria-label="Fechar">×</button>
@@ -167,8 +167,8 @@ footer{text-align:center;color:var(--mu);font-size:.95rem;padding:24px 16px calc
 <script>
 // ====== EDITE AQUI ======
 var WHATSAPP = "5511950375712"; // 55 + DDD + número, sem espaços
-var API = ""; 
-var PIX_CHAVE = "dunasdooriente@gmail.com"; // chave Pix da loja (deixe "" para desligar)// cole aqui o link do Apps Script (passo a passo na conversa)
+var PIX_CHAVE = "dunasdooriente@gmail.com"; // chave Pix da loja (deixe "" para desligar)
+var API = ""; // cole aqui o link do Apps Script (passo a passo na conversa)
 var FRETES = { // por região: [Econômico, Expresso, adicional por perfume extra]
  "Sudeste":[19.9,34.9,5],"Sul":[24.9,39.9,6],"Centro-Oeste":[27.9,44.9,7],"Nordeste":[32.9,52.9,8],"Norte":[39.9,62.9,9]};
 var PRODUTOS = [
@@ -253,11 +253,12 @@ function zapUrl(p,n){
  return "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m);
 }
 function avisoZap(t,p,n){$("msg").innerHTML=esc(t)+'<br><br><a class="btn" target="_blank" rel="noopener" href="'+zapUrl(p,n)+'">Enviar pelo WhatsApp</a>'}
-async function pagar(){function mostraPix(p,n){
+function mostraPix(p,n){
  $("msg").innerHTML='<div class="pc"><b class="cz">Pague com Pix</b><p style="margin-top:8px">'+(n?'Pedido <b>'+esc(n)+'</b> registrado. ':'')+'Valor: <b>'+R(p.total)+'</b></p><p>Chave Pix (e-mail):</p><p><b>'+esc(PIX_CHAVE)+'</b></p><button class="btn" onclick="copiaPix(this)">Copiar chave</button><p style="margin:10px 0;font-size:1rem">Depois de pagar, envie o comprovante pelo WhatsApp para confirmarmos seu pedido.</p><a class="btn" target="_blank" rel="noopener" href="'+zapUrl(p,n)+'">Enviar comprovante no WhatsApp</a></div>';
  $("msg").scrollIntoView({behavior:"smooth"});
 }
 function copiaPix(b){navigator.clipboard.writeText(PIX_CHAVE).then(function(){b.textContent="Chave copiada ✓"}).catch(function(){})}
+async function pagar(){
  var v=function(i){return $(i).value.trim()};
  var pg=document.querySelector('input[name="pg"]:checked');
  var ok=v("cn")&&v("ct").replace(/\D/g,"").length>=10&&/\S+@\S+\.\S+/.test(v("ce"))&&pg&&v("cep").replace(/\D/g,"").length===8&&v("rua")&&v("num")&&v("bairro")&&v("cid")&&UFR[v("uf").toUpperCase()]&&FR;
@@ -275,6 +276,8 @@ function copiaPix(b){navigator.clipboard.writeText(PIX_CHAVE).then(function(){b.
   if(d.link){location.href=d.link;return}
   avisoZap("Pedido "+d.numero+" recebido! Toque abaixo para receber o link de pagamento.",p,d.numero);
  }catch(e){if(p.pag==="pix"&&PIX_CHAVE){mostraPix(p,"")}else{avisoZap("Não conseguimos registrar online. Toque abaixo para enviar seu pedido completo pelo WhatsApp.",p,"")}}
+ $("pgb").disabled=false;
+}
 function abrirPed(){$("pd").className="mdl on";lista()}
 function fcPed(){$("pd").className="mdl"}
 function busca(n,t){return fetch(API+"?acao=status&n="+encodeURIComponent(n)+"&tel="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(d){return d.ok?d:null}).catch(function(){return null})}
